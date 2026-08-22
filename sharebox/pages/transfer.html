@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ShareBox Transfer Hub — Realtime P2P Transfer Monitor, Queue Manager & Transfer History.">
+  <meta name="theme-color" content="#07090e">
+  <title>Transfer Hub — ShareBox</title>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <!-- Ambient Grid Background -->
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Header / Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand-wrapper">
+        <div class="brand-icon">
+          <i data-lucide="share-2" style="width: 22px; height: 22px;"></i>
+        </div>
+        <div class="brand-text">
+          <h1>ShareBox</h1>
+          <span>Transfer Hub</span>
+        </div>
+      </a>
+
+      <div class="nav-center">
+        <div class="network-pill">
+          <span class="status-dot"></span>
+          <span>AIT-Hostel-WiFi (5GHz)</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button class="btn-icon" id="themeToggleBtn" title="Toggle Dark/Light Mode">
+          <i data-lucide="sun"></i>
+        </button>
+
+        <!-- Navigation Links -->
+        <a href="../index.html" class="nav-link">
+          <i data-lucide="layout-grid" style="width: 16px; height: 16px;"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="transfer.html" class="nav-link active">
+          <i data-lucide="arrow-left-right" style="width: 16px; height: 16px;"></i>
+          <span>Transfers</span>
+        </a>
+        <a href="settings.html" class="nav-link">
+          <i data-lucide="settings" style="width: 16px; height: 16px;"></i>
+          <span>Settings</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container">
+    <div class="page-hero">
+      <h1>Active Transfer Monitor</h1>
+      <p>Real-time LAN bandwidth, WebRTC data chunk visualization, and campus transfer history.</p>
+    </div>
+
+    <!-- Active Monitor Card -->
+    <div class="dashboard-grid">
+      <!-- Left: Active Transfer Visualizer -->
+      <div class="transfer-monitor-card" style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.75rem; backdrop-filter: blur(16px); box-shadow: var(--shadow-md);">
+        <div class="section-header">
+          <div class="section-title">
+            <i data-lucide="activity" style="color: var(--cyan);"></i>
+            <span>Live Transfer Channel</span>
+          </div>
+          <span class="badge-tag lan-only">Direct WebRTC DataChannel</span>
+        </div>
+
+        <div class="transfer-file-summary" style="margin-bottom: 1.25rem;">
+          <div class="file-type-icon" style="background: rgba(99, 102, 241, 0.2); color: var(--primary-light);">
+            <i data-lucide="archive"></i>
+          </div>
+          <div style="flex: 1;">
+            <div style="font-size: 1rem; font-weight: 700;">Campus_Project_Archive.zip</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); font-family: var(--font-mono);">
+              Target: <strong style="color: var(--text-primary);">Dev's Laptop</strong> • 245.0 MB Total
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="transfer-progress-wrapper">
+          <div class="progress-labels">
+            <span style="color: var(--text-secondary);">Buffer State</span>
+            <span id="hubProgressPercent" style="color: var(--primary-light); font-family: var(--font-mono); font-weight: 700;">72%</span>
+          </div>
+          <div class="progress-track" style="height: 12px;">
+            <div class="progress-bar-fill" id="hubProgressBar" style="width: 72%;"></div>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="transfer-live-stats" style="grid-template-columns: repeat(3, 1fr); margin-top: 1.25rem; margin-bottom: 1.5rem;">
+          <div class="stat-item">
+            <span>Transfer Speed</span>
+            <strong id="hubCurrentSpeed" style="color: var(--cyan);">38.4 MB/s</strong>
+          </div>
+          <div class="stat-item">
+            <span>Estimated Time</span>
+            <strong id="hubTimeRemaining">12s</strong>
+          </div>
+          <div class="stat-item">
+            <span>Packet Integrity</span>
+            <strong style="color: var(--emerald);">100% (0 Loss)</strong>
+          </div>
+        </div>
+
+        <!-- Interactive Data Chunks Visualizer -->
+        <div class="chunk-visualizer-container">
+          <div class="chunk-visualizer-title">
+            <span>WebRTC 64KB Data Chunks (Memory Stream)</span>
+            <span>80 Chunks</span>
+          </div>
+          <div class="chunk-grid" id="hubChunkGrid">
+            <!-- 80 blocks -->
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+          <button class="btn btn-secondary" style="flex: 1;" onclick="ShareBoxEngine.pauseTransfer()">
+            <i data-lucide="pause"></i>
+            Pause
+          </button>
+          <button class="btn btn-secondary" style="flex: 1;" onclick="ShareBoxEngine.resumeTransfer()">
+            <i data-lucide="play"></i>
+            Resume
+          </button>
+          <button class="btn btn-danger" style="flex: 1;" onclick="ShareBoxEngine.cancelTransfer()">
+            <i data-lucide="x-circle"></i>
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Network Bandwidth & Queue Info -->
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.5rem; backdrop-filter: blur(16px);">
+          <div class="section-title" style="margin-bottom: 1.25rem;">
+            <i data-lucide="gauge" style="color: var(--primary-light);"></i>
+            <span>Local Network Throughput</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem;">
+                <span style="color: var(--text-secondary);">Wi-Fi 5GHz Link Capacity</span>
+                <strong style="font-family: var(--font-mono);">866 Mbps</strong>
+              </div>
+              <div class="progress-track" style="height: 6px;">
+                <div style="height: 100%; width: 65%; background: var(--cyan); border-radius: 9999px;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem;">
+                <span style="color: var(--text-secondary);">Current Session Usage</span>
+                <strong style="font-family: var(--font-mono); color: var(--emerald);">619.2 MB</strong>
+              </div>
+              <div class="progress-track" style="height: 6px;">
+                <div style="height: 100%; width: 25%; background: var(--emerald); border-radius: 9999px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.5rem; backdrop-filter: blur(16px);">
+          <div class="section-title" style="margin-bottom: 1rem;">
+            <i data-lucide="shield" style="color: var(--emerald);"></i>
+            <span>Security & Privacy</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+            • <strong>Zero Cloud Uploads:</strong> Files move directly between device IP addresses on the local subnet.<br>
+            • <strong>DTLS / SRTP Encryption:</strong> Peer-to-peer data channel is encrypted end-to-end.<br>
+            • <strong>No App Install:</strong> Powered by modern WebRTC standard in all campus browsers.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Complete Transfer History -->
+    <section class="recent-section" style="margin-top: 2rem;">
+      <div class="section-header">
+        <div class="section-title">
+          <i data-lucide="history" style="color: var(--primary-light);"></i>
+          <span>Transfer History Log</span>
+        </div>
+
+        <button class="btn btn-secondary btn-sm" onclick="UIManager.showToast('Exported transfer logs (JSON)', 'success')">
+          <i data-lucide="download"></i>
+          Export History
+        </button>
+      </div>
+
+      <div class="transfers-table-card">
+        <div class="transfers-list" id="recentTransfersList">
+          <!-- Populated via script.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--text-primary);">ShareBox</strong> — Share Anything. Locally. Instantly.
+      </div>
+      <div class="footer-links">
+        <a href="../index.html">Dashboard</a>
+        <a href="transfer.html">Transfer Hub</a>
+        <a href="settings.html">Settings</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script src="../script.js"></script>
+  <script>
+    // Initialize transfer hub specific visualizer
+    document.addEventListener('DOMContentLoaded', () => {
+      const hubGrid = document.getElementById('hubChunkGrid');
+      if (hubGrid) {
+        hubGrid.innerHTML = '';
+        for (let i = 0; i < 80; i++) {
+          const block = document.createElement('div');
+          block.className = 'chunk-block ' + (i < 58 ? 'filled' : i === 58 ? 'active' : '');
+          hubGrid.appendChild(block);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

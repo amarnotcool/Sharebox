@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ShareBox — Local-network file sharing for college campuses. Transfer files at ultra-fast LAN speeds with zero internet and no app install.">
+  <meta name="theme-color" content="#07090e">
+  <title>ShareBox — Share Anything. Locally. Instantly.</title>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Grid Background -->
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Header / Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-wrapper">
+        <div class="brand-icon">
+          <i data-lucide="share-2" style="width: 22px; height: 22px;"></i>
+        </div>
+        <div class="brand-text">
+          <h1>ShareBox</h1>
+          <span>Local File Sharing</span>
+        </div>
+      </a>
+
+      <!-- Center Network Pill -->
+      <div class="nav-center">
+        <div class="network-pill">
+          <span class="status-dot"></span>
+          <span>AIT-Hostel-WiFi</span>
+        </div>
+        <div class="no-internet-badge">
+          <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
+          <span>No Internet Required</span>
+        </div>
+      </div>
+
+      <!-- Navigation & Action Controls -->
+      <div class="nav-actions">
+        <!-- Demo Trigger for incoming files -->
+        <button class="btn btn-secondary btn-sm" id="simulateIncomingBtn" title="Simulate an incoming file from a classmate">
+          <i data-lucide="bell-ring" style="width: 14px; height: 14px; color: var(--cyan);"></i>
+          <span>Simulate Incoming</span>
+        </button>
+
+        <!-- QR Quick Button -->
+        <button class="btn-icon open-qr-modal-btn" title="View Device QR Code">
+          <i data-lucide="qr-code"></i>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button class="btn-icon" id="themeToggleBtn" title="Toggle Dark/Light Mode">
+          <i data-lucide="sun"></i>
+        </button>
+
+        <!-- Navigation Links -->
+        <a href="index.html" class="nav-link active">
+          <i data-lucide="layout-grid" style="width: 16px; height: 16px;"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="pages/transfer.html" class="nav-link">
+          <i data-lucide="arrow-left-right" style="width: 16px; height: 16px;"></i>
+          <span>Transfers</span>
+        </a>
+        <a href="pages/settings.html" class="nav-link" title="Settings">
+          <i data-lucide="settings" style="width: 16px; height: 16px;"></i>
+          <span>Settings</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container">
+    <!-- Network Status Hero Card -->
+    <section class="hero-network">
+      <div class="network-banner">
+        <div class="network-info-left">
+          <div class="wifi-icon-box">
+            <i data-lucide="wifi" style="width: 30px; height: 30px;"></i>
+          </div>
+          <div class="network-meta">
+            <h2>
+              <span>Connected to Local Network</span>
+              <span class="status-dot" style="display: inline-block;"></span>
+            </h2>
+            <div class="network-details">
+              <span>Network: <strong>AIT-Hostel-WiFi (5GHz)</strong></span>
+              <span class="separator">•</span>
+              <span>Local IP: <strong>192.168.1.24</strong></span>
+              <span class="separator">•</span>
+              <span>Latency: <strong>&lt; 1.4 ms</strong></span>
+              <span class="separator">•</span>
+              <span>Nearby: <strong>5 devices online</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="network-badges">
+          <span class="badge-tag lan-only">
+            <i data-lucide="shield-check" style="width: 13px; height: 13px;"></i>
+            LAN-Only Mode
+          </span>
+          <span class="badge-tag campus">
+            <i data-lucide="radio" style="width: 13px; height: 13px;"></i>
+            Direct P2P Ready
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard Core Grid (Dropzone on Left, Nearby Devices on Right) -->
+    <div class="dashboard-grid">
+      <!-- Left Column: File Dropzone, Quick Share, Staged Queue & Share Code -->
+      <div class="dropzone-column">
+        <div class="section-header">
+          <div class="section-title">
+            <i data-lucide="upload-cloud" style="color: var(--primary-light);"></i>
+            <span>Share Files</span>
+          </div>
+          <span style="font-size: 0.8rem; color: var(--text-tertiary);">Up to 100 GB / file</span>
+        </div>
+
+        <!-- Hidden Native File Inputs -->
+        <input type="file" id="hiddenFileInput" multiple style="display: none;">
+        <input type="file" id="hiddenFolderInput" webkitdirectory directory multiple style="display: none;">
+
+        <!-- Main Drag & Drop Zone -->
+        <div class="dropzone-card" id="mainDropzone">
+          <div class="dropzone-icon-glow">
+            <i data-lucide="files" style="width: 34px; height: 34px;"></i>
+          </div>
+          <h3 class="dropzone-title">Drop files here or Browse Files</h3>
+          <p class="dropzone-subtitle">Share files directly over your local network • No internet required</p>
+
+          <div class="dropzone-actions">
+            <button class="btn btn-primary" type="button">
+              <i data-lucide="folder-open"></i>
+              Browse Files
+            </button>
+            <button class="btn btn-secondary" type="button" onclick="document.getElementById('hiddenFolderInput').click(); event.stopPropagation();">
+              <i data-lucide="folder-plus"></i>
+              Upload Folder
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Share Category Bar -->
+        <div class="quick-share-bar">
+          <button class="quick-btn" data-quick-type="all" title="Share any file type">
+            <i data-lucide="file"></i>
+            <span>Files</span>
+          </button>
+          <button class="quick-btn" data-quick-type="photos" title="Share Photos & Images">
+            <i data-lucide="image"></i>
+            <span>Photos</span>
+          </button>
+          <button class="quick-btn" data-quick-type="videos" title="Share Movies & Recordings">
+            <i data-lucide="video"></i>
+            <span>Videos</span>
+          </button>
+          <button class="quick-btn" data-quick-type="docs" title="Share PDFs, Word, PPTs">
+            <i data-lucide="file-text"></i>
+            <span>Documents</span>
+          </button>
+          <button class="quick-btn" data-quick-type="folder" title="Share entire folder">
+            <i data-lucide="folder"></i>
+            <span>Folder</span>
+          </button>
+        </div>
+
+        <!-- Staged Files Preview Area (Appears when files are selected) -->
+        <div class="staged-files-container" id="stagedFilesContainer">
+          <div class="staged-header">
+            <div class="staged-title">
+              <i data-lucide="layers" style="color: var(--primary-light);"></i>
+              <span>Staged for Transfer</span>
+              <span id="stagedFilesCount" style="font-size: 0.75rem; background: var(--bg-surface); padding: 0.15rem 0.5rem; border-radius: var(--radius-full); color: var(--text-secondary);">0 files</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="clearStagedFilesBtn" style="padding: 0.3rem 0.65rem; font-size: 0.75rem;">
+              Clear All
+            </button>
+          </div>
+
+          <div class="staged-list" id="stagedFilesList">
+            <!-- Dynamically populated via JS -->
+          </div>
+
+          <div class="staged-actions">
+            <div class="recipient-select-wrapper">
+              <select class="custom-select" id="targetRecipientSelect">
+                <!-- Dynamically populated with online devices -->
+              </select>
+            </div>
+            <button class="btn btn-primary" id="sendStagedFilesBtn">
+              <i data-lucide="send"></i>
+              Send to Selected Device
+            </button>
+          </div>
+        </div>
+
+        <!-- Share Code / Device Pairing Card -->
+        <div class="share-code-card">
+          <div class="share-code-info">
+            <h4>Share Your Device</h4>
+            <p>Scan this QR or enter the code to connect to this device.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div class="room-code-badge" id="roomCodeBadge" title="Click to copy code">
+              <i data-lucide="hash" style="width: 16px; height: 16px;"></i>
+              <span>SBX-4821</span>
+              <i data-lucide="copy" style="width: 14px; height: 14px; margin-left: 0.2rem; opacity: 0.7;"></i>
+            </div>
+            <button class="btn-icon open-qr-modal-btn" title="Expand QR Code">
+              <i data-lucide="maximize-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Nearby Devices Discovery & Radar -->
+      <div class="devices-column">
+        <div class="devices-card">
+          <div class="radar-header">
+            <div class="section-title">
+              <div class="radar-beacon">
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="core"></div>
+              </div>
+              <span>Nearby Devices</span>
+            </div>
+
+            <button class="btn btn-secondary btn-sm" id="scanAgainBtn">
+              <i data-lucide="refresh-cw"></i>
+              <span>Scan Again</span>
+            </button>
+          </div>
+
+          <!-- Device Filter Chips -->
+          <div class="device-filters">
+            <button class="filter-chip active" data-filter="all">All (6)</button>
+            <button class="filter-chip" data-filter="laptop">Laptops</button>
+            <button class="filter-chip" data-filter="phone">Phones</button>
+            <button class="filter-chip" data-filter="lab-pc">Lab PCs</button>
+          </div>
+
+          <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.35rem;">
+            <i data-lucide="sparkles" style="width: 12px; height: 12px; color: var(--cyan);"></i>
+            <span>Tip: Drag files directly onto any device below to send instantly!</span>
+          </p>
+
+          <!-- Devices Grid -->
+          <div class="devices-grid" id="nearbyDevicesGrid">
+            <!-- Populated via script.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Transfers Section -->
+    <section class="recent-section">
+      <div class="section-header">
+        <div class="section-title">
+          <i data-lucide="history" style="color: var(--primary-light);"></i>
+          <span>Recent Transfers</span>
+        </div>
+        <a href="pages/transfer.html" class="btn btn-secondary btn-sm">
+          <span>View All in Transfer Hub</span>
+          <i data-lucide="external-link"></i>
+        </a>
+      </div>
+
+      <div class="transfers-table-card">
+        <div class="transfers-list" id="recentTransfersList">
+          <!-- Dynamically populated via script.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       MODAL 1: SEND TRANSFER (Multi-state: Connecting -> Transferring -> Completed)
+       ========================================================================== -->
+  <div class="modal-overlay" id="sendTransferModal">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="UIManager.closeModal('sendTransferModal')" title="Close">
+        <i data-lucide="x"></i>
+      </button>
+
+      <!-- Active Transfer View -->
+      <div id="modalTransferringContent">
+        <div class="transfer-modal-header">
+          <div class="transfer-peer-avatar">
+            <i data-lucide="laptop" style="width: 28px; height: 28px;"></i>
+          </div>
+          <h3 id="modalTargetDeviceName" style="font-size: 1.2rem; font-weight: 800;">Dev's Laptop</h3>
+          <p id="modalTransferStatusText" style="font-size: 0.8rem; color: var(--text-secondary);">Connecting via Direct Wi-Fi...</p>
+        </div>
+
+        <div class="transfer-file-summary">
+          <div class="file-type-icon">
+            <i data-lucide="archive"></i>
+          </div>
+          <div style="flex: 1; overflow: hidden;">
+            <div id="modalFileName" style="font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">my-project.zip</div>
+            <div id="modalFileSize" style="font-size: 0.75rem; color: var(--text-secondary); font-family: var(--font-mono);">245 MB</div>
+          </div>
+        </div>
+
+        <div class="transfer-progress-wrapper">
+          <div class="progress-labels">
+            <span style="color: var(--text-secondary);">Transfer Progress</span>
+            <span id="modalProgressPercent" style="color: var(--primary-light); font-family: var(--font-mono);">72%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar-fill" id="modalProgressBar" style="width: 72%;"></div>
+          </div>
+        </div>
+
+        <!-- Realtime Live Stats -->
+        <div class="transfer-live-stats">
+          <div class="stat-item">
+            <span>Transfer Speed</span>
+            <strong id="modalTransferSpeed">18.4 MB/s</strong>
+          </div>
+          <div class="stat-item">
+            <span>Time Remaining</span>
+            <strong id="modalTimeRemaining">12 seconds</strong>
+          </div>
+          <div class="stat-item" style="grid-column: span 2;">
+            <span>Data Transferred</span>
+            <strong id="modalTransferredBytes">176.4 MB / 245.0 MB</strong>
+          </div>
+        </div>
+
+        <!-- Dynamic Chunk Blocks Visualizer -->
+        <div class="chunk-visualizer-container">
+          <div class="chunk-visualizer-title">
+            <span>P2P Data Chunks</span>
+            <span>64 KB Blocks</span>
+          </div>
+          <div class="chunk-grid" id="modalChunkGrid">
+            <!-- 80 blocks generated via JS -->
+          </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem;">
+          <button class="btn btn-danger" style="flex: 1;" id="cancelTransferBtn">
+            <i data-lucide="x-circle"></i>
+            Cancel Transfer
+          </button>
+        </div>
+      </div>
+
+      <!-- Completed Success View -->
+      <div id="modalSuccessContent" class="modal-success-content">
+        <div class="success-icon-badge">
+          <i data-lucide="check" style="width: 32px; height: 32px;"></i>
+        </div>
+        <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.4rem;">Transfer Complete!</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+          <strong id="successFileName" style="color: var(--text-primary);">my-project.zip</strong><br>
+          Successfully sent to <span id="successDeviceName" style="color: var(--emerald); font-weight: 600;">Dev's Laptop</span>
+        </p>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+          <button class="btn btn-secondary" style="flex: 1;" id="sendAnotherBtn">
+            <i data-lucide="plus"></i>
+            Send Another
+          </button>
+          <button class="btn btn-emerald" style="flex: 1;" id="doneTransferBtn">
+            <i data-lucide="check"></i>
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: INCOMING FILE REQUEST MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="incomingModal">
+    <div class="modal-card">
+      <div style="text-align: center; margin-bottom: 1.25rem;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(6, 182, 212, 0.15); border: 2px solid var(--cyan); display: flex; align-items: center; justify-content: center; color: var(--cyan); margin: 0 auto 0.75rem;">
+          <i data-lucide="arrow-down-circle" style="width: 28px; height: 28px;"></i>
+        </div>
+        <h3 style="font-size: 1.25rem; font-weight: 800;">Incoming File</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
+          <strong id="incomingSenderName" style="color: var(--text-primary);">Ujwal's Phone</strong> wants to send you
+        </p>
+      </div>
+
+      <div class="transfer-file-summary">
+        <div class="file-type-icon" style="background: rgba(6, 182, 212, 0.15); color: var(--cyan);">
+          <i data-lucide="file-text"></i>
+        </div>
+        <div style="flex: 1;">
+          <div id="incomingFileName" style="font-size: 0.95rem; font-weight: 700;">presentation.pdf</div>
+          <div id="incomingFileSize" style="font-size: 0.75rem; color: var(--text-secondary); font-family: var(--font-mono);">12.4 MB</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+        <button class="btn btn-secondary" style="flex: 1;" id="declineIncomingBtn">
+          <i data-lucide="x"></i>
+          Decline
+        </button>
+        <button class="btn btn-emerald" style="flex: 1;" id="acceptIncomingBtn">
+          <i data-lucide="download"></i>
+          Accept File
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: SHARE DEVICE QR CODE MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal-card" style="text-align: center;">
+      <button class="modal-close-btn" onclick="UIManager.closeModal('qrModal')" title="Close">
+        <i data-lucide="x"></i>
+      </button>
+
+      <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.25rem;">Share Your Device</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary);">Scan this QR with any phone camera on this Wi-Fi network</p>
+
+      <div class="qr-container">
+        <div class="qr-box">
+          <canvas id="qrCanvasBig" width="200" height="200"></canvas>
+        </div>
+        <div class="room-code-badge" style="font-size: 1.25rem; padding: 0.6rem 1.25rem;">
+          <span>SBX-4821</span>
+        </div>
+      </div>
+
+      <p style="font-size: 0.8rem; color: var(--text-tertiary); max-width: 320px; margin: 0 auto 1.5rem;">
+        Scan this QR or enter the code to pair directly on the campus network. No internet or app required.
+      </p>
+
+      <button class="btn btn-secondary" style="width: 100%;" onclick="UIManager.closeModal('qrModal')">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--text-primary);">ShareBox</strong> — Share Anything. Locally. Instantly.
+        <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">
+          Designed for college campuses, lab classrooms, and dorm networks.
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Dashboard</a>
+        <a href="pages/transfer.html">Transfer Hub</a>
+        <a href="pages/settings.html">Settings</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Script -->
+  <script src="script.js"></script>
+</body>
+</html>
