@@ -10,6 +10,9 @@
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- Standard ISO QR Code Generator -->
+  <script src="qrcode.min.js"></script>
+
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
@@ -35,7 +38,7 @@
       <div class="nav-center">
         <div class="network-pill">
           <span class="status-dot"></span>
-          <span>AIT-Hostel-WiFi</span>
+          <span id="bannerSsid">AIT-Hostel-WiFi</span>
         </div>
         <div class="no-internet-badge">
           <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
@@ -93,13 +96,13 @@
               <span class="status-dot" style="display: inline-block;"></span>
             </h2>
             <div class="network-details">
-              <span>Network: <strong>AIT-Hostel-WiFi (5GHz)</strong></span>
+              <span>Network: <strong>Wi-Fi / Hotspot LAN</strong></span>
               <span class="separator">•</span>
-              <span>Local IP: <strong>192.168.1.24</strong></span>
+              <span>Local IP: <strong id="bannerLocalIp">192.168.1.24</strong></span>
               <span class="separator">•</span>
               <span>Latency: <strong>&lt; 1.4 ms</strong></span>
               <span class="separator">•</span>
-              <span>Nearby: <strong>5 devices online</strong></span>
+              <span>Nearby: <strong id="bannerDeviceCount">Scanning devices...</strong></span>
             </div>
           </div>
         </div>
@@ -111,7 +114,7 @@
           </span>
           <span class="badge-tag campus">
             <i data-lucide="radio" style="width: 13px; height: 13px;"></i>
-            Direct P2P Ready
+            FastAPI Signaling Active
           </span>
         </div>
       </div>
@@ -216,7 +219,7 @@
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             <div class="room-code-badge" id="roomCodeBadge" title="Click to copy code">
               <i data-lucide="hash" style="width: 16px; height: 16px;"></i>
-              <span>SBX-4821</span>
+              <span id="roomCodeBadgeText">SBX-4821</span>
               <i data-lucide="copy" style="width: 14px; height: 14px; margin-left: 0.2rem; opacity: 0.7;"></i>
             </div>
             <button class="btn-icon open-qr-modal-btn" title="Expand QR Code">
@@ -248,7 +251,7 @@
 
           <!-- Device Filter Chips -->
           <div class="device-filters">
-            <button class="filter-chip active" data-filter="all">All (6)</button>
+            <button class="filter-chip active" data-filter="all">All</button>
             <button class="filter-chip" data-filter="laptop">Laptops</button>
             <button class="filter-chip" data-filter="phone">Phones</button>
             <button class="filter-chip" data-filter="lab-pc">Lab PCs</button>
@@ -289,7 +292,7 @@
   </main>
 
   <!-- ==========================================================================
-       MODAL 1: SEND TRANSFER (Multi-state: Connecting -> Transferring -> Completed)
+       MODAL 1: SEND TRANSFER (Connecting -> Transferring -> Completed)
        ========================================================================== -->
   <div class="modal-overlay" id="sendTransferModal">
     <div class="modal-card">
@@ -439,15 +442,27 @@
 
       <div class="qr-container">
         <div class="qr-box">
-          <canvas id="qrCanvasBig" width="200" height="200"></canvas>
+          <canvas id="qrCanvasBig" width="220" height="220"></canvas>
         </div>
-        <div class="room-code-badge" style="font-size: 1.25rem; padding: 0.6rem 1.25rem;">
-          <span>SBX-4821</span>
+        <div class="room-code-badge" id="qrModalRoomCode" style="font-size: 1.25rem; padding: 0.6rem 1.25rem;" title="Click to copy pairing code">
+          <i data-lucide="hash" style="width: 18px; height: 18px;"></i>
+          <span id="qrModalRoomCodeText">SBX-4821</span>
+          <i data-lucide="copy" style="width: 15px; height: 15px; opacity: 0.7;"></i>
         </div>
       </div>
 
-      <p style="font-size: 0.8rem; color: var(--text-tertiary); max-width: 320px; margin: 0 auto 1.5rem;">
-        Scan this QR or enter the code to pair directly on the campus network. No internet or app required.
+      <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.8rem; text-align: left;">
+        <div style="color: var(--text-tertiary); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 0.2rem;">Direct Wi-Fi / Hotspot URL:</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+          <strong id="qrNetworkUrlText" style="font-family: var(--font-mono); color: var(--cyan); word-break: break-all;">http://127.0.0.1:8000</strong>
+          <button class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="navigator.clipboard.writeText(document.getElementById('qrNetworkUrlText').textContent); UIManager.showToast('Copied URL to clipboard!', 'success');">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <p style="font-size: 0.78rem; color: var(--text-tertiary); max-width: 340px; margin: 0 auto 1.5rem; line-height: 1.5;">
+        Make sure your phone is connected to the same Wi-Fi network or hotspot. No internet or app download required!
       </p>
 
       <button class="btn btn-secondary" style="width: 100%;" onclick="UIManager.closeModal('qrModal')">
@@ -465,7 +480,7 @@
       <div>
         <strong style="color: var(--text-primary);">ShareBox</strong> — Share Anything. Locally. Instantly.
         <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">
-          Designed for college campuses, lab classrooms, and dorm networks.
+          FastAPI Backend Coordination Active • No internet required.
         </div>
       </div>
       <div class="footer-links">
